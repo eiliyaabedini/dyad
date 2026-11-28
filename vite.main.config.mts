@@ -8,6 +8,11 @@ const nodeBuiltins = builtinModules.flatMap((name) => [name, `node:${name}`]);
 
 // https://vitejs.dev/config
 export default defineConfig(({ forgeConfigSelf }) => ({
+  define: {
+    __VITE_AIPASS_CLIENT_ID__: JSON.stringify(
+      process.env.VITE_AIPASS_CLIENT_ID ?? "",
+    ),
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

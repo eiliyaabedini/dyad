@@ -1,3 +1,4 @@
+import { AI_PASS_PROVIDER_ID } from "../shared/ai_pass_provider";
 import {
   type UserSettings,
   type VertexProviderSetting,
@@ -26,6 +27,10 @@ export function isProviderSetup(
 
   if (isLoading) {
     return false;
+  }
+
+  if (provider === AI_PASS_PROVIDER_ID) {
+    return providerData?.some(({ id }) => id === AI_PASS_PROVIDER_ID) ?? false;
   }
 
   const providerSettings = settings?.providerSettings[provider];

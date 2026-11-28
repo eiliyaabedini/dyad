@@ -1,3 +1,4 @@
+import { getAiPassConnection } from "@/main/ai_pass_connection";
 import type {
   LanguageModelProvider,
   LanguageModel,
@@ -61,6 +62,16 @@ function getCustomProvider(providerId: string) {
 }
 
 export function registerLanguageModelHandlers() {
+  handleTyped(languageModelContracts.getAiPassStatus, async () =>
+    getAiPassConnection().status(),
+  );
+  handleTyped(languageModelContracts.connectAiPass, () =>
+    getAiPassConnection().connect(),
+  );
+  handleTyped(languageModelContracts.disconnectAiPass, () =>
+    getAiPassConnection().disconnect(),
+  );
+
   handle(
     "get-language-model-providers",
     async (): Promise<LanguageModelProvider[]> => {

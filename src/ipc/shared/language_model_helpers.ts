@@ -1,3 +1,5 @@
+import { AI_PASS_PROVIDER_ID } from "@/shared/ai_pass_provider";
+import { getAiPassConnection } from "@/main/ai_pass_connection";
 import { db } from "@/db";
 import {
   language_model_providers as languageModelProvidersSchema,
@@ -84,6 +86,13 @@ export async function getLanguageModelProviders(): Promise<
     }
   }
 
+  if (getAiPassConnection().status().connected) {
+    hardcodedProviders.push({
+      id: AI_PASS_PROVIDER_ID,
+      name: "AI Pass",
+      type: "custom",
+    });
+  }
   return [...hardcodedProviders, ...customProvidersMap.values()];
 }
 
@@ -97,6 +106,11 @@ export async function getLanguageModels({
 }: {
   providerId: string;
 }): Promise<LanguageModel[]> {
+  if (providerId === AI_PASS_PROVIDER_ID) {
+    const wallet = getAiPassConnection();
+    return wallet.status().connected ? wallet.getModels() : [];
+  }
+
   const allProviders = await getLanguageModelProviders();
   const provider = allProviders.find((p) => p.id === providerId);
 

@@ -131,6 +131,26 @@ export const DeleteCustomModelParamsSchema = z.object({
 // =============================================================================
 
 export const languageModelContracts = {
+  getAiPassStatus: defineContract({
+    channel: "get-ai-pass-status",
+    input: z.void(),
+    output: z.object({
+      configured: z.boolean(),
+      connected: z.boolean(),
+      unreadable: z.boolean(),
+    }),
+  }),
+  connectAiPass: defineContract({
+    channel: "connect-ai-pass",
+    input: z.void(),
+    output: z.void(),
+  }),
+  disconnectAiPass: defineContract({
+    channel: "disconnect-ai-pass",
+    input: z.void(),
+    output: z.void(),
+  }),
+
   getProviders: defineContract({
     channel: "get-language-model-providers",
     input: z.void(),

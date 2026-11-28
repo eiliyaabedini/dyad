@@ -1,3 +1,5 @@
+import { AI_PASS_API, AI_PASS_PROVIDER_ID } from "@/shared/ai_pass_provider";
+import { getAiPassConnection } from "@/main/ai_pass_connection";
 import { DEFAULT_ENABLE_SUGGESTED_PROMPTS } from "@/shared/settings_defaults";
 import { withAnthropicPreservedThinking } from "./anthropic_preserved_thinking";
 import type { ExternalModelAdmission } from "../services/external_model_admission";
@@ -193,6 +195,31 @@ export async function getModelClient(
       preferredEffortLevel:
         settings.modelEffortPreferences?.[getModelPreferenceKey(selectedModel)],
     }));
+  if (selectedModelSelection.provider === AI_PASS_PROVIDER_ID) {
+    const wallet = getAiPassConnection();
+    if (!wallet.status().connected) {
+      throw new DyadError(
+        "Connect AI Pass in Model Providers.",
+        DyadErrorKind.Auth,
+      );
+    }
+    await wallet.validateModel(selectedModelSelection.name);
+    const provider = createOpenAICompatible({
+      name: AI_PASS_PROVIDER_ID,
+      baseURL: AI_PASS_API,
+      includeUsage: true,
+      fetch: wallet.fetchCompletion,
+    });
+    return {
+      modelClient: {
+        model: provider(selectedModelSelection.name),
+        builtinProviderId: AI_PASS_PROVIDER_ID,
+      },
+      runtimeModel: selectedModelSelection,
+      isEngineEnabled: false,
+    };
+  }
+
   const model = getAutoSidekickRuntimeModel(selectedModel);
   if (selectedModelSelection.connection === "pro" && !settings.enableDyadPro)
     throw new DyadError(

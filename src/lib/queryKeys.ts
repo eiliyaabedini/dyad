@@ -302,6 +302,7 @@ export const queryKeys = {
     // Prefix of every per-provider model list (`forProvider`).
     all: ["language-models"] as const,
     providers: ["languageModelProviders"] as const,
+    aiPass: ["ai-pass-status"] as const,
     byProviders: ["language-models-by-providers"] as const,
     forProvider: ({ providerId }: { providerId: string }) =>
       ["language-models", providerId] as const,

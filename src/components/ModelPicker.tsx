@@ -1,4 +1,5 @@
 import { showError } from "@/lib/toast";
+import { AI_PASS_PROVIDER_ID } from "@/shared/ai_pass_provider";
 import { modelForChatBackend } from "@/shared/execution_backend";
 import { ClaudeCodeSubscriptionMenu } from "./ClaudeCodeSubscriptionMenu";
 import {
@@ -643,7 +644,10 @@ export function ModelPicker() {
     });
   const otherProviderEntries = providerEntries
     .filter(() => !isTrial)
-    .filter(([providerId]) => isOtherProvider(providerId))
+    .filter(
+      ([providerId]) =>
+        providerId !== AI_PASS_PROVIDER_ID && isOtherProvider(providerId),
+    )
     .map(
       ([providerId, models]) =>
         [
@@ -1881,6 +1885,13 @@ export function ModelPicker() {
                     )}
                   </DropdownMenuSubContent>
                 </DropdownMenuSub>
+                {!isTrial &&
+                  !loading &&
+                  isProviderSetup(AI_PASS_PROVIDER_ID) &&
+                  renderProviderSubmenu(
+                    AI_PASS_PROVIDER_ID,
+                    pickerCatalog?.[AI_PASS_PROVIDER_ID] ?? [],
+                  )}
 
                 <DropdownMenuSeparator />
 
